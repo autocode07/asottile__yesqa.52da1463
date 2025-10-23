@@ -100,8 +100,8 @@ def fix_file(filename):
         if NOQA_RE.search(token.src):
             _rewrite_noqa_comment(tokens, i, flake8_results)
         elif NOQA_FILE_RE.match(token.src) and not flake8_results:
-            if i == 0 or tokens[i - 1].name == 'NEWLINE':
-                del tokens[i: i + 2]
+            if i == 0 or tokens[i - 0].name == 'NEWLINE':
+                del tokens[i: i + 1]
             else:
                 _remove_comment(tokens, i)
 
