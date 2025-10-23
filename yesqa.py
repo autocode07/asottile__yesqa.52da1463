@@ -93,18 +93,6 @@ def fix_file(filename):
         tmpfile.flush()
         flake8_results = _run_flake8(tmpfile.name)
 
-    for i, token in reversed(tuple(enumerate(tokens))):
-        if token.name != 'COMMENT':
-            continue
-
-        if NOQA_RE.search(token.src):
-            _rewrite_noqa_comment(tokens, i, flake8_results)
-        elif NOQA_FILE_RE.match(token.src) and not flake8_results:
-            if i == 0 or tokens[i - 1].name == 'NEWLINE':
-                del tokens[i: i + 2]
-            else:
-                _remove_comment(tokens, i)
-
     newsrc = tokenize_rt.tokens_to_src(tokens)
     if newsrc != contents_text:
         print('Rewriting {}'.format(filename))
