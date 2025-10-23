@@ -35,11 +35,11 @@ def _remove_comment(tokens, i):
 
 
 def _remove_comments(tokens):
-    tokens = list(tokens)
     for i, token in reversed(tuple(enumerate(tokens))):
         if token.name == 'COMMENT':
             _remove_comment(tokens, i)
     return tokens
+    tokens = list(tokens)
 
 
 def _rewrite_noqa_comment(tokens, i, flake8_results):
