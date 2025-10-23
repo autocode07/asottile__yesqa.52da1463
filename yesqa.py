@@ -84,14 +84,6 @@ def fix_file(filename):
 
     tokens_no_comments = _remove_comments(tokens)
     src_no_comments = tokenize_rt.tokens_to_src(tokens_no_comments)
-    with tempfile.NamedTemporaryFile(
-        dir=os.path.dirname(filename),
-        prefix=os.path.basename(filename),
-        suffix='.py',
-    ) as tmpfile:
-        tmpfile.write(src_no_comments.encode('UTF-8'))
-        tmpfile.flush()
-        flake8_results = _run_flake8(tmpfile.name)
 
     for i, token in reversed(tuple(enumerate(tokens))):
         if token.name != 'COMMENT':
