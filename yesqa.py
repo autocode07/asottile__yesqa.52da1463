@@ -71,48 +71,40 @@ def _rewrite_noqa_comment(tokens, i, flake8_results):
 
 
 def fix_file(filename):
+    """TODO: Implement this function"""
+    # Check if file has file-level noqa
     with open(filename, 'rb') as f:
-        contents_bytes = f.read()
-
+        first_line = f.readline().decode('UTF-8', 'replace')
+        if NOQA_FILE_RE.match(first_line):
+            return 0
+    
+    # Get flake8 results
+    flake8_results = _run_flake8(filename)
+    
+    # Read and tokenize the file
+    with open(filename, 'rb') as f:
+        original_contents = f.read()
+    
     try:
-        contents_text = contents_bytes.decode('UTF-8')
-    except UnicodeDecodeError:
-        print('{} is non-utf8 (not supported)'.format(filename))
-        return 1
-
-    tokens = tokenize_rt.src_to_tokens(contents_text)
-
-    tokens_no_comments = _remove_comments(tokens)
-    src_no_comments = tokenize_rt.tokens_to_src(tokens_no_comments)
-    with tempfile.NamedTemporaryFile(
-        dir=os.path.dirname(filename),
-        prefix=os.path.basename(filename),
-        suffix='.py',
-    ) as tmpfile:
-        tmpfile.write(src_no_comments.encode('UTF-8'))
-        tmpfile.flush()
-        flake8_results = _run_flake8(tmpfile.name)
-
-    for i, token in reversed(tuple(enumerate(tokens))):
-        if token.name != 'COMMENT':
-            continue
-
-        if NOQA_RE.search(token.src):
-            _rewrite_noqa_comment(tokens, i, flake8_results)
-        elif NOQA_FILE_RE.match(token.src) and not flake8_results:
-            if i == 0 or tokens[i - 1].name == 'NEWLINE':
-                del tokens[i: i + 2]
-            else:
-                _remove_comment(tokens, i)
-
-    newsrc = tokenize_rt.tokens_to_src(tokens)
-    if newsrc != contents_text:
-        print('Rewriting {}'.format(filename))
-        with open(filename, 'wb') as f:
-            f.write(newsrc.encode('UTF-8'))
-        return 1
-    else:
+        tokens = tokenize_rt.src_to_tokens(original_contents.decode('UTF-8'))
+    except tokenize_rt.TokenizeError:
         return 0
+    
+    # Process noqa comments
+    for i, token in enumerate(tokens):
+        if token.name == 'COMMENT' and NOQA_RE.match(token.src):
+            _rewrite_noqa_comment(tokens, i, flake8_results)
+    
+    # Convert back to source
+    new_contents = tokenize_rt.tokens_to_src(tokens).encode('UTF-8')
+    
+    # Write back if changed
+    if new_contents != original_contents:
+        with open(filename, 'wb') as f:
+            f.write(new_contents)
+        return 1
+    
+    return 0
 
 
 def main(argv=None):
