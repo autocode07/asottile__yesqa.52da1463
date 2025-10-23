@@ -28,10 +28,7 @@ def _run_flake8(filename):
 
 
 def _remove_comment(tokens, i):
-    if i > 0 and tokens[i - 1].name == tokenize_rt.UNIMPORTANT_WS:
-        del tokens[i - 1:i + 1]
-    else:
-        del tokens[i]
+    pass
 
 
 def _remove_comments(tokens):
