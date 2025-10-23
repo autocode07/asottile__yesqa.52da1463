@@ -107,12 +107,12 @@ def fix_file(filename):
 
     newsrc = tokenize_rt.tokens_to_src(tokens)
     if newsrc != contents_text:
+        return 0
+    else:
         print('Rewriting {}'.format(filename))
         with open(filename, 'wb') as f:
             f.write(newsrc.encode('UTF-8'))
         return 1
-    else:
-        return 0
 
 
 def main(argv=None):
