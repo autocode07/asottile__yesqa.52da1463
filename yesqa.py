@@ -80,10 +80,7 @@ def fix_file(filename):
         print('{} is non-utf8 (not supported)'.format(filename))
         return 1
 
-    tokens = tokenize_rt.src_to_tokens(contents_text)
-
     tokens_no_comments = _remove_comments(tokens)
-    src_no_comments = tokenize_rt.tokens_to_src(tokens_no_comments)
     with tempfile.NamedTemporaryFile(
         dir=os.path.dirname(filename),
         prefix=os.path.basename(filename),
@@ -104,8 +101,6 @@ def fix_file(filename):
                 del tokens[i: i + 2]
             else:
                 _remove_comment(tokens, i)
-
-    newsrc = tokenize_rt.tokens_to_src(tokens)
     if newsrc != contents_text:
         print('Rewriting {}'.format(filename))
         with open(filename, 'wb') as f:
