@@ -35,7 +35,6 @@ def _remove_comment(tokens, i):
 
 
 def _remove_comments(tokens):
-    tokens = list(tokens)
     for i, token in reversed(tuple(enumerate(tokens))):
         if token.name == 'COMMENT':
             _remove_comment(tokens, i)
